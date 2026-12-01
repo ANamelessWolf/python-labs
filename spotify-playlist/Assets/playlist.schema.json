@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "spotify-playlist",
+  "description": "Formato de playlist local (compartido con yt-music-playlist) que se sincroniza con Spotify.",
+  "type": "object",
+  "required": [
+    "name",
+    "songs"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nombre de la playlist en Spotify. Se usa para buscarla entre tus playlists."
+    },
+    "youtubeId": {
+      "type": "string",
+      "description": "Opcional: playlistId de YouTube Music (lo usa yt-music-playlist; aqui se ignora)."
+    },
+    "spotifyId": {
+      "type": "string",
+      "description": "Opcional: id de la playlist en Spotify. Si es tuya se usa en lugar de buscar por nombre. Lo agrega --download."
+    },
+    "description": {
+      "type": "string",
+      "description": "Descripcion de la playlist (opcional)."
+    },
+    "privacy": {
+      "type": "string",
+      "enum": [
+        "PRIVATE",
+        "UNLISTED",
+        "PUBLIC"
+      ],
+      "description": "PUBLIC crea la playlist publica; PRIVATE y UNLISTED, privada. Si se omite se usa default_privacy de settings.json."
+    },
+    "songs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "artist"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Nombre de la cancion (obligatorio)."
+          },
+          "artist": {
+            "type": "string",
+            "description": "Artista (obligatorio)."
+          },
+          "album": {
+            "type": "string",
+            "description": "Album (opcional, mejora la busqueda)."
+          },
+          "videoId": {
+            "type": "string",
+            "description": "Opcional: id de YouTube Music (lo usa yt-music-playlist; aqui se ignora)."
+          },
+          "spotifyId": {
+            "type": "string",
+            "description": "Opcional: fuerza una cancion especifica de Spotify y se omite la busqueda."
+          }
+        }
+      }
+    }
+  }
+}

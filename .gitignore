@@ -252,3 +252,10 @@ setlist-fm-scrapper/output/*
 !setlist-fm-scrapper/output/.gitkeep
 setlist-fm-scrapper/cache/*
 !setlist-fm-scrapper/cache/.gitkeep
+
+# spotify-playlist
+spotify-playlist/config/settings.json
+spotify-playlist/cache/*
+!spotify-playlist/cache/.gitkeep
+spotify-playlist/Inputs/*
+!spotify-playlist/Inputs/.gitkeep

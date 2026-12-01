@@ -1,0 +1,15 @@
+{
+  "client_id": "",
+  "client_secret": "",
+  "redirect_uri": "http://127.0.0.1:8888/callback",
+  "token_cache": "cache/token_cache.json",
+  "inputs_dir": "Inputs",
+  "default_privacy": "PRIVATE",
+  "market": "from_token",
+  "min_title_similarity": 0.6,
+  "use_search_cache": true,
+  "ytmusic": {
+    "inputs_dir": "../yt-music-playlist/Inputs",
+    "command": "../yt-music-playlist/ytmusic-sync.bat"
+  }
+}
