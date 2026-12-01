@@ -12,7 +12,7 @@ dependencies and configuration.
 | [`pbay-scrapper`](pbay-scrapper/README.md) | Same as `nyaa-scrapper`, for a Pirate Bay mirror. CLI `PBAY` | ES |
 | [`setlist-fm-scrapper`](setlist-fm-scrapper/README.md) | Finds a concert setlist on setlist.fm (official API) by band and date, lists a band's concerts in a year (or range), or finds the concerts where a song was played; album of each song via iTunes; exports `yt-music-playlist` JSON. CLI `SETLISTFM` | ES |
 | [`yt-music-playlist`](yt-music-playlist/README.md) | Syncs playlists defined in JSON with a YouTube Music account (ytmusicapi); lists, downloads and copies them to `spotify-playlist`. CLI `ytmusic-sync` | ES |
-| [`spotify-playlist`](spotify-playlist/README.md) | Same JSON playlist format synced with Spotify: upload, list, download and copy to `yt-music-playlist`. CLI `spotify` | ES |
+| [`spotify-playlist`](spotify-playlist/README.md) | Same JSON playlist format synced with Spotify: upload, list, download and copy to `yt-music-playlist`. CLI `spotify-pl` | ES |
 | [`spotify-analysis`](spotify-analysis/readme.md) | Pulls your Spotify playlists and runs a genre and artist analysis | EN |
 | [`img-scraper`](img-scraper/README.md) | Configurable image scraper: downloads images by type/size and follows a "next page" action | EN |
 | [`audio-to-flac`](audio-to-flac/README.md) | Converts `.mp3`, `.wav` and `.m4a` files to FLAC with FFmpeg | EN |

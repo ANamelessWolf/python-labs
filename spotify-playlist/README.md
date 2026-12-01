@@ -44,7 +44,7 @@ Si `client_id` / `client_secret` están vacíos se toman, en este orden, de:
 Después se guardan en `config/settings.json`. La primera vez que un comando necesita la cuenta se abre el navegador para iniciar sesión en Spotify. El token queda en `cache/` y se renueva solo.
 
 ```bat
-spotify --setup-auth   :: cambiar credenciales y/o volver a iniciar sesión
+spotify-pl --setup-auth   :: cambiar credenciales y/o volver a iniciar sesión
 ```
 
 > Las apps en *Development Mode* requieren que el dueño tenga Premium, y las cuentas que la usan deben estar registradas en *User Management* del dashboard.
@@ -78,13 +78,13 @@ El esquema está en [Assets/playlist.schema.json](Assets/playlist.schema.json) y
 ## Uso
 
 ```bat
-spotify                          :: menú interactivo
-spotify --list                   :: playlists de Inputs
-spotify --list --remote          :: playlists de tu cuenta (propias y seguidas)
-spotify --sync Radiohead         :: Inputs -> Spotify (nombre, archivo o número)
-spotify --sync-all
-spotify --download Radiohead     :: Spotify -> Inputs (nombre, número de --list --remote, id o URL)
-spotify --copy youtube Radiohead :: Inputs -> yt-music-playlist/Inputs + ytmusic-sync --sync Radiohead
+spotify-pl                          :: menú interactivo
+spotify-pl --list                   :: playlists de Inputs
+spotify-pl --list --remote          :: playlists de tu cuenta (propias y seguidas)
+spotify-pl --sync Radiohead         :: Inputs -> Spotify (nombre, archivo o número)
+spotify-pl --sync-all
+spotify-pl --download Radiohead     :: Spotify -> Inputs (nombre, número de --list --remote, id o URL)
+spotify-pl --copy youtube Radiohead :: Inputs -> yt-music-playlist/Inputs + ytmusic-sync --sync Radiohead
 ```
 
 - `--download` sobrescribe el JSON local si ya hay uno con el mismo nombre de playlist.
@@ -103,7 +103,7 @@ Menú:
 7. Salir
 ```
 
-Para usarlo desde cualquier lugar copia `spotify.bat` a `Z:\bin` (usa rutas absolutas).
+Para usarlo desde cualquier lugar copia `spotify-pl.bat` a `Z:\bin` (usa rutas absolutas).
 
 ## Notas sobre la API de Spotify
 
@@ -116,7 +116,7 @@ Para usarlo desde cualquier lugar copia `spotify.bat` a `Z:\bin` (usa rutas abso
 
 ```text
 spotify-playlist/
-├── spotify.py / spotify.bat   # punto de entrada
+├── spotify.py / spotify-pl.bat   # punto de entrada
 ├── config/settings.example.json
 ├── Assets/                    # esquema y plantilla (formato compartido)
 ├── Inputs/                    # tus playlists (ignorado en git)

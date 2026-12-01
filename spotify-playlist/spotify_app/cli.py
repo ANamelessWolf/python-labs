@@ -74,7 +74,7 @@ def menu(settings: dict) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="spotify", description="Sincroniza playlists JSON con Spotify.")
+    parser = argparse.ArgumentParser(prog="spotify-pl", description="Sincroniza playlists JSON con Spotify.")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--list", action="store_true", help="Lista las playlists de Inputs (con --remote: las de la cuenta)")
     group.add_argument("--sync", metavar="NOMBRE", help="Sube una playlist de Inputs a Spotify (nombre, archivo o numero)")

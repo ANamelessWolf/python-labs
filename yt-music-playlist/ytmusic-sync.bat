@@ -4,7 +4,7 @@ REM   ytmusic-sync                -> menu interactivo
 REM   ytmusic-sync --list         -> lista playlists de Inputs
 REM   ytmusic-sync --list --remote -> lista playlists de la cuenta
 REM   ytmusic-sync --download NOMBRE -> baja una playlist de la cuenta a Inputs
-REM   ytmusic-sync --copy spotify NOMBRE -> copia a spotify-playlist y ejecuta spotify --sync
+REM   ytmusic-sync --copy spotify NOMBRE -> copia a spotify-playlist y ejecuta spotify-pl --sync
 REM   ytmusic-sync --sync NOMBRE  -> sincroniza una playlist
 REM   ytmusic-sync --sync-all     -> sincroniza todas
 REM   ytmusic-sync --setup-auth   -> configura la autenticacion

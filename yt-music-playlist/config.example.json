@@ -13,6 +13,6 @@
   "use_search_cache": true,
   "spotify": {
     "inputs_dir": "../spotify-playlist/Inputs",
-    "command": "../spotify-playlist/spotify.bat"
+    "command": "../spotify-playlist/spotify-pl.bat"
   }
 }

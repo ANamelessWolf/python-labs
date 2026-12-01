@@ -82,7 +82,7 @@ ytmusic-sync --list --remote           :: playlists de tu cuenta
 ytmusic-sync --sync Radiohead          :: por nombre, archivo o número
 ytmusic-sync --sync-all
 ytmusic-sync --download Radiohead      :: cuenta -> Inputs/Radiohead.json (nombre, número de --list --remote o playlistId)
-ytmusic-sync --copy spotify Radiohead  :: Inputs -> Inputs de spotify-playlist + spotify --sync Radiohead
+ytmusic-sync --copy spotify Radiohead  :: Inputs -> Inputs de spotify-playlist + spotify-pl --sync Radiohead
 ```
 
 - `--download` sobrescribe el JSON local si ya hay uno con el mismo nombre de playlist. Guarda el `videoId` de cada canción, así que volver a sincronizarla no repite búsquedas.

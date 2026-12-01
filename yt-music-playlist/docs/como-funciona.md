@@ -170,7 +170,7 @@ Si una playlist completa falla, `sync_many()` muestra el error y sigue con la si
 - `--list --remote` llama a `get_library_playlists()` y muestra nombre, número de canciones y `playlistId`.
 - `--download <nombre>` (`download_playlist()`) elige la playlist por número, nombre o `playlistId`, la lee con `get_playlist()` y la guarda en `Inputs/` con el mismo formato local. Agrega `youtubeId` a la playlist y `videoId` a cada canción. Si ya hay un JSON con ese nombre de playlist, lo sobrescribe.
 - Al sincronizar, `find_remote_playlist()` busca primero por `youtubeId` y después por nombre.
-- `--copy spotify <nombre>` (`copy_to_spotify()`) copia el JSON local a la carpeta `Inputs` de [spotify-playlist](../../spotify-playlist/README.md) y ejecuta `spotify.bat --sync <nombre>`. Las rutas salen de la clave `spotify` del config.
+- `--copy spotify <nombre>` (`copy_to_spotify()`) copia el JSON local a la carpeta `Inputs` de [spotify-playlist](../../spotify-playlist/README.md) y ejecuta `spotify-pl.bat --sync <nombre>`. Las rutas salen de la clave `spotify` del config.
 
 ## Ejemplo de salida
 

@@ -13,7 +13,7 @@ Uso:
     python yt_music_playlist.py --sync Radiohead
     python yt_music_playlist.py --sync-all
     python yt_music_playlist.py --download Radiohead      # cuenta -> Inputs/Radiohead.json
-    python yt_music_playlist.py --copy spotify Radiohead  # Inputs -> spotify-playlist + spotify --sync
+    python yt_music_playlist.py --copy spotify Radiohead  # Inputs -> spotify-playlist + spotify-pl --sync
     python yt_music_playlist.py --setup-auth    # genera browser.json / oauth.json
 """
 
@@ -36,7 +36,7 @@ CACHE_FILE = APP_DIR / "cache" / "search_cache.json"
 BATCH_SIZE = 50
 PRIVACY_VALUES = ("PRIVATE", "UNLISTED", "PUBLIC")
 # Proyecto hermano para --copy spotify (se puede cambiar en config.json > "spotify")
-SPOTIFY_DEFAULTS = {"inputs_dir": "../spotify-playlist/Inputs", "command": "../spotify-playlist/spotify.bat"}
+SPOTIFY_DEFAULTS = {"inputs_dir": "../spotify-playlist/Inputs", "command": "../spotify-playlist/spotify-pl.bat"}
 INVALID_FILENAME_CHARS = r'[<>:"/\\|?*]'
 # Headers copiados del navegador (sobre todo Firefox) que rompen las peticiones de ytmusicapi:
 # content-encoding: gzip hace que YouTube espere un body comprimido y responda algo que no es JSON.
@@ -449,7 +449,7 @@ def pick_playlist(playlists: list[dict], query: str) -> dict | None:
 
 
 def copy_to_spotify(config: dict, playlist: dict) -> int:
-    """Copia el JSON a Inputs/ de spotify-playlist y ejecuta 'spotify --sync <name>'."""
+    """Copia el JSON a Inputs/ de spotify-playlist y ejecuta 'spotify-pl --sync <name>'."""
     target_cfg = {**SPOTIFY_DEFAULTS, **(config.get("spotify") or {})}
     src = app_path(config.get("inputs_dir", "Inputs")) / playlist["_file"]
     dest_dir = app_path(target_cfg["inputs_dir"])
@@ -460,7 +460,7 @@ def copy_to_spotify(config: dict, playlist: dict) -> int:
 
     command = app_path(target_cfg["command"])
     if not command.exists():
-        print(f"[!] No existe {command}: ajusta spotify.command en config.json y ejecuta 'spotify --sync'.")
+        print(f"[!] No existe {command}: ajusta spotify.command en config.json y ejecuta 'spotify-pl --sync'.")
         return 1
     print(f"Ejecutando: {command.name} --sync \"{playlist['name']}\"\n", flush=True)
     return subprocess.run([str(command), "--sync", playlist["name"]]).returncode
