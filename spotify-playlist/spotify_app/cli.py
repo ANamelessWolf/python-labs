@@ -4,10 +4,12 @@ import argparse
 import sys
 from pathlib import Path
 
+import spotipy
+
 from .api import SpotifyClient
 from .config import ensure_credentials, load_settings
 from .local import list_local_playlists, load_local_playlists, pick_playlist
-from .sync import copy_to_ytmusic, download_playlist, list_remote_playlists, sync_many
+from .sync import copy_to_ytmusic, download_all, download_playlist, list_remote_playlists, sync_many
 
 COPY_TARGETS = ("youtube", "ytmusic", "yt")
 
@@ -50,7 +52,11 @@ def menu(settings: dict) -> None:
             remote = client.my_playlists()
             list_remote_playlists(client, remote)
             if choice == "5" and remote:
-                download_playlist(client, settings, input("Numero o nombre de la playlist: "))
+                query = input("Numero o nombre de la playlist ('todas' para bajar todas): ").strip()
+                if query.lower() in ("todas", "all", "*"):
+                    download_all(client, settings)
+                else:
+                    download_playlist(client, settings, query)
             continue
 
         playlists = load_local_playlists(settings)
@@ -79,16 +85,29 @@ def main() -> None:
     group.add_argument("--list", action="store_true", help="Lista las playlists de Inputs (con --remote: las de la cuenta)")
     group.add_argument("--sync", metavar="NOMBRE", help="Sube una playlist de Inputs a Spotify (nombre, archivo o numero)")
     group.add_argument("--sync-all", action="store_true", help="Sube todas las playlists de Inputs")
-    group.add_argument("--download", metavar="NOMBRE",
-                       help="Baja una playlist de la cuenta a Inputs/ (nombre, numero de --list --remote, id o URL)")
+    group.add_argument("--download", metavar="NOMBRE", nargs="?", const="",
+                       help="Baja una playlist de la cuenta a Inputs/ (nombre, numero de --list --remote, id o URL). "
+                            "Con --all baja todas las propias + 'Canciones que te gustan'")
     group.add_argument("--copy", nargs=2, metavar=("DESTINO", "NOMBRE"),
                        help="Copia una playlist de Inputs a otro servicio y la sincroniza (DESTINO: youtube)")
     group.add_argument("--setup-auth", action="store_true", help="Configura credenciales e inicia sesion en Spotify")
     parser.add_argument("--remote", action="store_true", help="Con --list: lista las playlists de la cuenta")
+    parser.add_argument("--all", action="store_true", help="Con --download: baja todas las playlists")
     args = parser.parse_args()
     if args.remote and not args.list:
         parser.error("--remote solo se usa junto con --list")
+    if args.all and args.download is None:
+        parser.error("--all solo se usa junto con --download")
+    if args.download is not None and bool(args.all) == bool(args.download):
+        parser.error("usa --download NOMBRE o --download --all")
 
+    try:
+        run(args, parser)
+    except spotipy.SpotifyException as e:
+        sys.exit(f"Error de la API de Spotify ({e.http_status}): {e.msg}")
+
+
+def run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     settings = load_settings()
     if args.setup_auth:
         setup_auth(settings)
@@ -104,7 +123,10 @@ def main() -> None:
         sync_many(SpotifyClient(settings), [selected], settings)
     elif args.sync_all:
         sync_many(SpotifyClient(settings), load_local_playlists(settings), settings)
-    elif args.download:
+    elif args.download is not None and args.all:
+        if download_all(SpotifyClient(settings), settings):
+            sys.exit(1)
+    elif args.download is not None:
         if not download_playlist(SpotifyClient(settings), settings, args.download):
             sys.exit(1)
     elif args.copy:

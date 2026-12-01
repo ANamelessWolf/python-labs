@@ -8,6 +8,8 @@
   "market": "from_token",
   "min_title_similarity": 0.6,
   "use_search_cache": true,
+  "download_liked_songs": true,
+  "liked_songs_name": "Canciones que te gustan",
   "ytmusic": {
     "inputs_dir": "../yt-music-playlist/Inputs",
     "command": "../yt-music-playlist/ytmusic-sync.bat"

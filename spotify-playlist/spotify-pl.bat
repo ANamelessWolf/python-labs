@@ -6,6 +6,7 @@ REM   spotify-pl --list --remote       -> lista playlists de la cuenta de Spotif
 REM   spotify-pl --sync NOMBRE         -> sube una playlist de Inputs a Spotify
 REM   spotify-pl --sync-all            -> sube todas las playlists de Inputs
 REM   spotify-pl --download NOMBRE     -> baja una playlist de Spotify a Inputs
+REM   spotify-pl --download --all      -> baja todas las playlists + Canciones que te gustan
 REM   spotify-pl --copy youtube NOMBRE -> copia a yt-music-playlist y ejecuta ytmusic-sync --sync
 REM   spotify-pl --setup-auth          -> credenciales y login de Spotify
 

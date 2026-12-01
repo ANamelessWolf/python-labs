@@ -15,7 +15,8 @@ from spotipy.oauth2 import SpotifyOAuth
 
 from .config import app_path, ensure_credentials
 
-SCOPES = "playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public"
+SCOPES = ("playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public "
+          "user-library-read")
 PAGE_SIZE = 50
 ITEMS_BATCH = 100   # maximo de uris por peticion al agregar / reemplazar
 SEARCH_LIMIT = 10   # maximo de /search en Development Mode
@@ -77,6 +78,11 @@ class SpotifyClient:
             if track and track.get("type", "track") == "track":
                 tracks.append(track)
         return tracks
+
+    def saved_tracks(self) -> list[dict]:
+        """'Canciones que te gustan' (biblioteca del usuario)."""
+        return [e["track"] for e in self._paged("me/tracks", {"limit": PAGE_SIZE})
+                if e.get("track") and e["track"].get("type", "track") == "track"]
 
     def create_playlist(self, name: str, description: str, public: bool) -> str:
         res = self.sp._post("me/playlists", payload={"name": name, "description": description, "public": public})

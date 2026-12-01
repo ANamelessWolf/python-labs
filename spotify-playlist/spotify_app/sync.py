@@ -109,21 +109,7 @@ def pick_remote_playlist(playlists: list[dict], query: str) -> dict | None:
     return None
 
 
-def download_playlist(client: SpotifyClient, settings: dict, query: str) -> Path | None:
-    """Baja una playlist de la cuenta a Inputs/ con el formato local (incluye spotifyId)."""
-    remote = pick_remote_playlist(client.my_playlists(), query)
-    if not remote:
-        print(f"No se encontro la playlist '{query}' en tu cuenta. Usa --list --remote.")
-        return None
-    try:
-        tracks = client.playlist_tracks(remote["id"])
-    except spotipy.SpotifyException as e:
-        if e.http_status == 403:
-            print("Spotify solo permite leer las canciones de playlists propias o colaborativas "
-                  "(apps en Development Mode).")
-            return None
-        raise
-
+def tracks_to_songs(tracks: list[dict]) -> list[dict]:
     songs = []
     for t in tracks:
         song = {"title": t.get("name") or "", "artist": artist_names(t) or "Desconocido"}
@@ -134,14 +120,85 @@ def download_playlist(client: SpotifyClient, settings: dict, query: str) -> Path
             song["spotifyId"] = t["id"]
         if song["title"]:
             songs.append(song)
+    return songs
 
-    data = {"name": remote.get("name") or query, "spotifyId": remote["id"]}
+
+def remote_to_data(client: SpotifyClient, remote: dict) -> dict | None:
+    """Playlist de la cuenta -> formato local. None si Spotify no deja leer sus canciones."""
+    try:
+        tracks = client.playlist_tracks(remote["id"])
+    except spotipy.SpotifyException as e:
+        if e.http_status == 403:
+            print(f"[!] '{remote.get('name')}': Spotify solo permite leer las canciones de playlists "
+                  "propias o colaborativas (apps en Development Mode).")
+            return None
+        raise
+    data = {"name": remote.get("name") or remote["id"], "spotifyId": remote["id"]}
     if remote.get("description"):
         data["description"] = html.unescape(remote["description"])
     data["privacy"] = "PUBLIC" if remote.get("public") else "PRIVATE"
-    data["songs"] = songs
-    print(f"'{data['name']}': {len(songs)} canciones.")
+    data["songs"] = tracks_to_songs(tracks)
+    return data
+
+
+def download_playlist(client: SpotifyClient, settings: dict, query: str) -> Path | None:
+    """Baja una playlist de la cuenta a Inputs/ con el formato local (incluye spotifyId)."""
+    remote = pick_remote_playlist(client.my_playlists(), query)
+    if not remote:
+        print(f"No se encontro la playlist '{query}' en tu cuenta. Usa --list --remote.")
+        return None
+    data = remote_to_data(client, remote)
+    if not data:
+        return None
+    print(f"'{data['name']}': {len(data['songs'])} canciones.")
     return save_local_playlist(settings, data)
+
+
+def download_all(client: SpotifyClient, settings: dict) -> int:
+    """
+    Baja a Inputs/ todas las playlists propias o colaborativas y las 'Canciones que te gustan'.
+    Las playlists solo seguidas se omiten (Spotify no deja leer sus canciones). Devuelve cuantas fallaron.
+    """
+    playlists = client.my_playlists()
+    readable = [p for p in playlists if client.is_owned(p) or p.get("collaborative")]
+    skipped = len(playlists) - len(readable)
+    print(f"{len(readable)} playlists propias/colaborativas" + (f" ({skipped} seguidas se omiten)" if skipped else ""))
+
+    used_names, failed, saved = set(), 0, 0
+
+    def save(data: dict) -> None:
+        nonlocal saved
+        base, n = data["name"], 2
+        while data["name"].strip().lower() in used_names:  # dos playlists con el mismo nombre
+            data["name"], n = f"{base} ({n})", n + 1
+        used_names.add(data["name"].strip().lower())
+        print(f"  '{data['name']}': {len(data['songs'])} canciones.", end="  ")
+        save_local_playlist(settings, data)
+        saved += 1
+
+    if settings.get("download_liked_songs", True):
+        try:
+            liked = tracks_to_songs(client.saved_tracks())
+            save({"name": settings.get("liked_songs_name") or "Canciones que te gustan",
+                  "description": "Canciones que te gustan en Spotify", "privacy": "PRIVATE", "songs": liked})
+        except spotipy.SpotifyException as e:
+            failed += 1
+            print(f"  [!] Canciones que te gustan: {e.msg if hasattr(e, 'msg') else e}")
+
+    for i, remote in enumerate(readable, 1):
+        print(f"[{i}/{len(readable)}]", end=" ")
+        try:
+            data = remote_to_data(client, remote)
+        except spotipy.SpotifyException as e:
+            data = None
+            print(f"[!] '{remote.get('name')}': {e}")
+        if data:
+            save(data)
+        else:
+            failed += 1
+
+    print(f"\nListo: {saved} guardadas en {inputs_dir(settings)}, {failed} con error.")
+    return failed
 
 
 # ---------------------------------------------------------------------------
