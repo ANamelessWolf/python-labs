@@ -29,6 +29,7 @@ Al primer uso se genera `config.json` a partir de `config.example.json`:
 | `replace_mode` | `clear` (vaciar y rellenar) o `recreate` (borrar y crear) |
 | `min_title_similarity` | Umbral 0–1 para aceptar un resultado de búsqueda |
 | `use_search_cache` | Guarda las búsquedas en `cache/search_cache.json` para no repetirlas |
+| `spotify.inputs_dir`, `spotify.command` | Carpeta `Inputs` y `.bat` de [spotify-playlist](../spotify-playlist/README.md), para `--copy spotify` |
 
 ### Autenticación (browser)
 
@@ -61,6 +62,11 @@ El esquema está en [Assets/playlist.schema.json](Assets/playlist.schema.json) y
 
 `title` y `artist` son obligatorios; `album` es opcional. Puedes forzar un video con `"videoId"`.
 
+Campos opcionales de id (los agrega `--download`):
+
+- `youtubeId` (playlist): si esa playlist existe en tu biblioteca se usa en lugar de buscarla por nombre, así renombrarla no crea otra.
+- `spotifyId` (playlist y canción): los usa [spotify-playlist](../spotify-playlist/README.md); aquí se ignoran. El mismo JSON sirve en ambos proyectos.
+
 ## Búsqueda de canciones
 
 1. Busca en el catálogo de **canciones oficiales** de YT Music por `nombre + artista + álbum` (y luego sin álbum). Se elige el resultado cuyo artista coincide y con mejor similitud de título, priorizando el álbum indicado.
@@ -71,10 +77,16 @@ El esquema está en [Assets/playlist.schema.json](Assets/playlist.schema.json) y
 
 ```bat
 ytmusic-sync                  :: menú interactivo
-ytmusic-sync --list
-ytmusic-sync --sync Radiohead :: por nombre, archivo o número
+ytmusic-sync --list                    :: playlists de Inputs
+ytmusic-sync --list --remote           :: playlists de tu cuenta
+ytmusic-sync --sync Radiohead          :: por nombre, archivo o número
 ytmusic-sync --sync-all
+ytmusic-sync --download Radiohead      :: cuenta -> Inputs/Radiohead.json (nombre, número de --list --remote o playlistId)
+ytmusic-sync --copy spotify Radiohead  :: Inputs -> Inputs de spotify-playlist + spotify --sync Radiohead
 ```
+
+- `--download` sobrescribe el JSON local si ya hay uno con el mismo nombre de playlist. Guarda el `videoId` de cada canción, así que volver a sincronizarla no repite búsquedas.
+- `--copy spotify` usa siempre el JSON local (no baja nada de la cuenta) y después ejecuta el `.bat` de `spotify.command`.
 
 Menú:
 
@@ -82,7 +94,10 @@ Menú:
 1. Listar playlists de Inputs
 2. Seleccionar playlist a subir
 3. Sincronizar todas las playlists
-4. Salir
+4. Listar playlists de la cuenta
+5. Bajar playlist de la cuenta
+6. Copiar playlist a Spotify
+7. Salir
 ```
 
 Para usarlo desde cualquier lugar copia `ytmusic-sync.bat` a `Z:\bin` (usa rutas absolutas).

@@ -9,8 +9,11 @@ Sincroniza playlists locales (JSON en Inputs/) con tu cuenta de YouTube Music.
 Uso:
     python yt_music_playlist.py                 # menu interactivo
     python yt_music_playlist.py --list          # lista playlists de Inputs
+    python yt_music_playlist.py --list --remote # lista playlists de la cuenta
     python yt_music_playlist.py --sync Radiohead
     python yt_music_playlist.py --sync-all
+    python yt_music_playlist.py --download Radiohead      # cuenta -> Inputs/Radiohead.json
+    python yt_music_playlist.py --copy spotify Radiohead  # Inputs -> spotify-playlist + spotify --sync
     python yt_music_playlist.py --setup-auth    # genera browser.json / oauth.json
 """
 
@@ -18,6 +21,7 @@ import argparse
 import difflib
 import json
 import re
+import subprocess
 import sys
 import unicodedata
 from pathlib import Path
@@ -31,6 +35,9 @@ CONFIG_EXAMPLE = APP_DIR / "config.example.json"
 CACHE_FILE = APP_DIR / "cache" / "search_cache.json"
 BATCH_SIZE = 50
 PRIVACY_VALUES = ("PRIVATE", "UNLISTED", "PUBLIC")
+# Proyecto hermano para --copy spotify (se puede cambiar en config.json > "spotify")
+SPOTIFY_DEFAULTS = {"inputs_dir": "../spotify-playlist/Inputs", "command": "../spotify-playlist/spotify.bat"}
+INVALID_FILENAME_CHARS = r'[<>:"/\\|?*]'
 # Headers copiados del navegador (sobre todo Firefox) que rompen las peticiones de ytmusicapi:
 # content-encoding: gzip hace que YouTube espere un body comprimido y responda algo que no es JSON.
 BAD_BROWSER_HEADERS = {"content-encoding", "content-length", "host", "connection", "te", "priority", "alt-used"}
@@ -151,6 +158,25 @@ def list_local_playlists(playlists: list[dict]) -> None:
     for i, p in enumerate(playlists, 1):
         print(f"  {i:>2}. {p['name']:<35} {len(p['songs']):>4} canciones   ({p['_file']})")
     print()
+
+
+def save_local_playlist(config: dict, data: dict) -> Path:
+    """Guarda en Inputs/. Si ya hay un archivo con una playlist del mismo nombre, lo sobrescribe."""
+    inputs = app_path(config.get("inputs_dir", "Inputs"))
+    inputs.mkdir(exist_ok=True)
+    target = inputs / (safe_filename(data["name"]) + ".json")
+    for p in load_local_playlists(config):
+        if p["name"].strip().lower() == data["name"].strip().lower():
+            target = inputs / p["_file"]
+            break
+    existed = target.exists()
+    target.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{'Sobrescrito' if existed else 'Creado'}: {target}")
+    return target
+
+
+def safe_filename(name: str) -> str:
+    return re.sub(INVALID_FILENAME_CHARS, "_", name).strip().rstrip(".") or "playlist"
 
 
 # ---------------------------------------------------------------------------
@@ -280,12 +306,69 @@ def describe(r: dict) -> str:
 # Sincronizacion
 # ---------------------------------------------------------------------------
 
-def find_remote_playlist(yt: YTMusic, name: str) -> dict | None:
+def find_remote_playlist(yt: YTMusic, name: str, playlist_id: str | None = None) -> dict | None:
+    """Busca en la biblioteca por id (youtubeId del JSON) y si no, por nombre."""
+    library = yt.get_library_playlists(limit=None)
+    if playlist_id:
+        for p in library:
+            if p.get("playlistId") == playlist_id:
+                return p
     target = name.strip().lower()
-    for p in yt.get_library_playlists(limit=None):
+    for p in library:
         if p.get("title", "").strip().lower() == target:
             return p
     return None
+
+
+def list_remote_playlists(library: list[dict]) -> None:
+    if not library:
+        print("No hay playlists en tu biblioteca.")
+        return
+    print()
+    for i, p in enumerate(library, 1):
+        count = p.get("count")
+        count = f"{count:>4} canciones" if count not in (None, "") else " " * 14
+        print(f"  {i:>2}. {p.get('title', ''):<35} {count}   ({p.get('playlistId')})")
+    print()
+
+
+def pick_remote_playlist(library: list[dict], query: str) -> dict | None:
+    """Acepta el numero de --list --remote, el nombre o el playlistId."""
+    q = query.strip()
+    if q.isdigit() and 1 <= int(q) <= len(library):
+        return library[int(q) - 1]
+    for p in library:
+        if q == p.get("playlistId") or q.lower() == p.get("title", "").strip().lower():
+            return p
+    return None
+
+
+def download_playlist(yt: YTMusic, config: dict, query: str) -> Path | None:
+    """Baja una playlist de la cuenta a Inputs/ con el formato local (incluye videoId e id de playlist)."""
+    remote = pick_remote_playlist(yt.get_library_playlists(limit=None), query)
+    if not remote:
+        print(f"No se encontro la playlist '{query}' en tu cuenta. Usa --list --remote.")
+        return None
+    full = yt.get_playlist(remote["playlistId"], limit=None)
+    songs = []
+    for t in full.get("tracks", []):
+        artists = ", ".join(a.get("name", "") for a in t.get("artists") or [] if a.get("name"))
+        song = {"title": t.get("title") or "", "artist": artists or "Desconocido"}
+        album = (t.get("album") or {}).get("name")
+        if album:
+            song["album"] = album
+        if t.get("videoId"):
+            song["videoId"] = t["videoId"]
+        if song["title"]:
+            songs.append(song)
+    data = {"name": full.get("title") or remote.get("title"), "youtubeId": remote["playlistId"]}
+    if full.get("description"):
+        data["description"] = full["description"]
+    if full.get("privacy") in PRIVACY_VALUES:
+        data["privacy"] = full["privacy"]
+    data["songs"] = songs
+    print(f"'{data['name']}': {len(songs)} canciones.")
+    return save_local_playlist(config, data)
 
 
 def add_in_batches(yt: YTMusic, playlist_id: str, video_ids: list[str]) -> None:
@@ -316,7 +399,7 @@ def sync_playlist(yt: YTMusic, finder: SongFinder, playlist: dict, config: dict)
 
     description = playlist.get("description", "")
     privacy = playlist.get("privacy") or config.get("default_privacy", "PRIVATE")
-    remote = find_remote_playlist(yt, name)
+    remote = find_remote_playlist(yt, name, playlist.get("youtubeId"))
 
     if remote and config.get("replace_mode", "clear") == "recreate":
         print(f"  Borrando playlist remota existente ({remote['playlistId']})...")
@@ -365,6 +448,24 @@ def pick_playlist(playlists: list[dict], query: str) -> dict | None:
     return None
 
 
+def copy_to_spotify(config: dict, playlist: dict) -> int:
+    """Copia el JSON a Inputs/ de spotify-playlist y ejecuta 'spotify --sync <name>'."""
+    target_cfg = {**SPOTIFY_DEFAULTS, **(config.get("spotify") or {})}
+    src = app_path(config.get("inputs_dir", "Inputs")) / playlist["_file"]
+    dest_dir = app_path(target_cfg["inputs_dir"])
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / playlist["_file"]
+    dest.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    print(f"Copiado: {src} -> {dest}")
+
+    command = app_path(target_cfg["command"])
+    if not command.exists():
+        print(f"[!] No existe {command}: ajusta spotify.command en config.json y ejecuta 'spotify --sync'.")
+        return 1
+    print(f"Ejecutando: {command.name} --sync \"{playlist['name']}\"\n", flush=True)
+    return subprocess.run([str(command), "--sync", playlist["name"]]).returncode
+
+
 # ---------------------------------------------------------------------------
 # Menu
 # ---------------------------------------------------------------------------
@@ -376,13 +477,24 @@ def menu(config: dict) -> None:
         print("  1. Listar playlists de Inputs")
         print("  2. Seleccionar playlist a subir")
         print("  3. Sincronizar todas las playlists")
-        print("  4. Salir")
+        print("  4. Listar playlists de la cuenta")
+        print("  5. Bajar playlist de la cuenta")
+        print("  6. Copiar playlist a Spotify")
+        print("  7. Salir")
         choice = input("Opcion: ").strip().lstrip("﻿")
 
-        if choice == "4":
+        if choice == "7":
             return
-        if choice not in ("1", "2", "3"):
+        if choice not in ("1", "2", "3", "4", "5", "6"):
             print("Opcion invalida.")
+            continue
+
+        if choice in ("4", "5"):
+            yt = yt or connect(config)
+            library = yt.get_library_playlists(limit=None)
+            list_remote_playlists(library)
+            if choice == "5" and library:
+                download_playlist(yt, config, input("Numero o nombre de la playlist: "))
             continue
 
         playlists = load_local_playlists(config)
@@ -391,6 +503,14 @@ def menu(config: dict) -> None:
             continue
         if not playlists:
             list_local_playlists(playlists)
+            continue
+        if choice == "6":
+            list_local_playlists(playlists)
+            selected = pick_playlist(playlists, input("Numero o nombre de la playlist: "))
+            if selected:
+                copy_to_spotify(config, selected)
+            else:
+                print("No se encontro esa playlist.")
             continue
 
         yt = yt or connect(config)
@@ -408,17 +528,37 @@ def menu(config: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sincroniza playlists JSON con YouTube Music.")
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--list", action="store_true", help="Lista las playlists de Inputs")
+    group.add_argument("--list", action="store_true", help="Lista las playlists de Inputs (con --remote: las de la cuenta)")
     group.add_argument("--sync", metavar="NOMBRE", help="Sincroniza una playlist (nombre, archivo o numero)")
     group.add_argument("--sync-all", action="store_true", help="Sincroniza todas las playlists de Inputs")
+    group.add_argument("--download", metavar="NOMBRE",
+                       help="Baja una playlist de la cuenta a Inputs/ (nombre, numero de --list --remote o id)")
+    group.add_argument("--copy", nargs=2, metavar=("DESTINO", "NOMBRE"),
+                       help="Copia una playlist de Inputs a otro servicio y la sincroniza (DESTINO: spotify)")
     group.add_argument("--setup-auth", action="store_true", help="Configura la autenticacion con YouTube Music")
+    parser.add_argument("--remote", action="store_true", help="Con --list: lista las playlists de la cuenta")
     args = parser.parse_args()
+    if args.remote and not args.list:
+        parser.error("--remote solo se usa junto con --list")
 
     config = load_config()
     if args.setup_auth:
         setup_auth(config)
+    elif args.list and args.remote:
+        list_remote_playlists(connect(config).get_library_playlists(limit=None))
     elif args.list:
         list_local_playlists(load_local_playlists(config))
+    elif args.download:
+        if not download_playlist(connect(config), config, args.download):
+            sys.exit(1)
+    elif args.copy:
+        target, name = args.copy
+        if target.lower() != "spotify":
+            parser.error(f"destino desconocido '{target}' (usa: spotify)")
+        selected = pick_playlist(load_local_playlists(config), name)
+        if not selected:
+            sys.exit(f"Error: no se encontro la playlist '{name}' en Inputs/.")
+        sys.exit(copy_to_spotify(config, selected))
     elif args.sync:
         playlists = load_local_playlists(config)
         selected = pick_playlist(playlists, args.sync)

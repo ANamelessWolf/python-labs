@@ -165,6 +165,13 @@ La canción se marca como `FALTA`, se omite y la sincronización continúa con l
 
 Si una playlist completa falla, `sync_many()` muestra el error y sigue con la siguiente.
 
+## Paso 8: bajar y copiar playlists
+
+- `--list --remote` llama a `get_library_playlists()` y muestra nombre, número de canciones y `playlistId`.
+- `--download <nombre>` (`download_playlist()`) elige la playlist por número, nombre o `playlistId`, la lee con `get_playlist()` y la guarda en `Inputs/` con el mismo formato local. Agrega `youtubeId` a la playlist y `videoId` a cada canción. Si ya hay un JSON con ese nombre de playlist, lo sobrescribe.
+- Al sincronizar, `find_remote_playlist()` busca primero por `youtubeId` y después por nombre.
+- `--copy spotify <nombre>` (`copy_to_spotify()`) copia el JSON local a la carpeta `Inputs` de [spotify-playlist](../../spotify-playlist/README.md) y ejecuta `spotify.bat --sync <nombre>`. Las rutas salen de la clave `spotify` del config.
+
 ## Ejemplo de salida
 
 ```
@@ -187,4 +194,5 @@ Si una playlist completa falla, `sync_many()` muestra el error y sigue con la si
 | Todas las canciones con `error: Expecting value...` | Headers inválidos o sesión expirada | Repite `--setup-auth` |
 | Se eligió una versión que no querías | El catálogo de YT Music no tiene la versión pedida | Pon el `videoId` exacto en el JSON |
 | Un resultado viejo se repite aunque cambiaste el JSON | Viene de la caché | Borra la entrada en `cache/search_cache.json` o pon `use_search_cache: false` |
+| `--list --remote` dice que no hay playlists | La sesión de `browser.json` expiró (YouTube responde como no autenticado) | Repite `--setup-auth` |
 | `no se pudo activar el entorno conda "ytMusic"` | El ambiente no existe | `conda env create -f environment.yml` |

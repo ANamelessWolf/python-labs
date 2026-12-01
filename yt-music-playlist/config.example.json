@@ -10,5 +10,9 @@
   "default_privacy": "PRIVATE",
   "replace_mode": "clear",
   "min_title_similarity": 0.6,
-  "use_search_cache": true
+  "use_search_cache": true,
+  "spotify": {
+    "inputs_dir": "../spotify-playlist/Inputs",
+    "command": "../spotify-playlist/spotify.bat"
+  }
 }
