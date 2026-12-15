@@ -259,3 +259,6 @@ spotify-playlist/cache/*
 !spotify-playlist/cache/.gitkeep
 spotify-playlist/Inputs/*
 !spotify-playlist/Inputs/.gitkeep
+
+disk-space/cache/*
+!disk-space/cache/.gitkeep

@@ -8,6 +8,7 @@ APP_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG = APP_DIR / "config" / "settings.json"
 CACHE_FILE = APP_DIR / "cache" / "albums.json"
 SETLIST_CACHE_DIR = APP_DIR / "cache" / "setlists"
+COUNTRIES_FILE = APP_DIR / "cache" / "countries.json"
 CMD = "SETLISTFM"
 DESCRIPTION = "Busca setlists de conciertos en setlist.fm (API oficial) y los imprime o exporta como playlist."
 DATE_FORMAT = "%m/%d/%Y"          # formato de -d y de las fechas que se imprimen

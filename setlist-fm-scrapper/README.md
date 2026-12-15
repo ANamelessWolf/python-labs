@@ -51,19 +51,31 @@ ponla en `API_KEY`. También puedes definir la variable de entorno `SETLISTFM_AP
 | `SETLISTFM -b "Gorillaz" -d "11/20/2026" -o` | Además guarda el JSON en `OUTPUT_DIR\<name>.json` |
 | `SETLISTFM -b "Gorillaz" -d "11/20/2026" -o "ruta"` | Guarda el JSON en `ruta` (un `.json` o una carpeta) |
 | `SETLISTFM -b "Gorillaz" -d "11/20/2026" --no-album` | No busca álbumes (más rápido) |
+| `SETLISTFM -b "Gorillaz" --active` | Año del último concierto de la banda (último año de tour activo), p. ej. `2026` |
+| `SETLISTFM -b "Gorillaz" --active --json` | Igual que `-d` con la fecha del último concierto: `SETLISTFM -b "Gorillaz" -d "12/11/2026" --json` (también acepta `-o` y `--no-album`) |
+| `SETLISTFM -b "Gorillaz" --active -c "Mexico"` | Último año en que la banda tocó en ese país y los conciertos que dio ahí ese año. País: código ISO (`MX`) o nombre en inglés o español (`Mexico`, `México`, `Estados Unidos`) |
+| `SETLISTFM -b "Gorillaz" --active -c "Mexico" --json` | Igual que `-d` con la fecha del último concierto en ese país |
+| `SETLISTFM -b "Gorillaz" -c "Mexico"` | Todos los conciertos de la banda en ese país, del más reciente al más antiguo |
+| `SETLISTFM -b "Gorillaz" -c MX --json` | Lo mismo como JSON (también acepta `-o`) |
 | `SETLISTFM -b "Gorillaz" -y 2026` | Conciertos de la banda en ese año, del más reciente al más antiguo |
 | `SETLISTFM -b "Gorillaz" -y 2024-2026` | Conciertos en un rango de años |
 | `SETLISTFM -b "Gorillaz" -y 2026 --json` | La lista de conciertos como JSON (también acepta `-o`) |
 | `SETLISTFM -b "Gorillaz" -s "eastwood" -y 2020-2026` | Conciertos donde se tocó una canción que **contiene** el texto, con el link a cada setlist y un resumen (ver [Buscar una canción](#buscar-una-canción-s)) |
 | `SETLISTFM -b "Gorillaz" -s "eastwood" -y 2026 --json` | Lo mismo como JSON (también acepta `-o`) |
 | `SETLISTFM -b "Gorillaz" -s "eastwood" -y 2026 --refresh` | Ignora la caché de setlists y vuelve a pedir todos los años |
-| `SETLISTFM -b "Gorillaz" -y 2026 -c ruta\otra.json` | Usa otro archivo de configuración |
+| `SETLISTFM -b "Gorillaz" -y 2026 --config ruta\otra.json` | Usa otro archivo de configuración |
 | `SETLISTFM -h` | Ayuda con todos los comandos |
 
 Notas:
 
 - `artistName` de la API busca por aproximación; si alguno de los resultados coincide exactamente con la banda, se
   descartan los demás (bandas tributo, etc.).
+- `--active` solo cuenta conciertos que ya pasaron (la API también trae fechas anunciadas a futuro). Con `--json`,
+  si el último concierto aún no tiene canciones, se usa el anterior que sí. Revisa hasta 5 páginas (100 setlists)
+  de la API.
+- `-c` (país) solo o con `--active`; no se combina con `-d` ni `-y`. Solo, incluye también los conciertos anunciados a
+  futuro (como `-y`). La lista de países sale de la API y se guarda en `cache\countries.json`.
+  Si el nombre coincide con varios países (p. ej. `Korea`), se pide uno más específico o el código.
 - Si hay varios setlists el mismo día, se pregunta cuál (con `--json` o sin consola se toma el primero).
 - Se omiten las canciones de cinta (`tape`: intros y outros que no se tocan en vivo) y las que no tienen nombre.
 - La API no tiene el nombre del festival (p. ej. *Corona Capital 2026*): el título siempre es
@@ -198,6 +210,29 @@ falla la configuración, sale con código 1 y no imprime JSON.
 
 Con un rango, `year` es `"2024-2026"`.
 
+### `-c`: conciertos en un país
+
+```json
+{
+  "band": "Beth Gibbons",
+  "country": "Mexico",
+  "countryCode": "MX",
+  "concerts": 1,
+  "Tour": [
+    {
+      "title": "Beth Gibbons at Estadio Fray Nano, Mexico City, Mexico",
+      "venue": "Estadio Fray Nano, Mexico City, Mexico",
+      "url": "https://www.setlist.fm/setlist/beth-gibbons/2025/estadio-fray-nano-mexico-city-mexico-6b462a96.html",
+      "date": "2025-05-03",
+      "tour": "Lives Outgrown",
+      "songCount": 12
+    }
+  ]
+}
+```
+
+`Tour` tiene los mismos campos que en `-y`, del concierto más reciente al más antiguo.
+
 ### `-s`: conciertos donde se tocó una canción
 
 ```json
@@ -246,8 +281,9 @@ setlist-fm-scrapper/
     SETLISTFM.bat          wrapper: activa el entorno WebScrapper y corre setlistfm.py
     setlistfm.py           entrada, solo llama a setlistfm_app.cli.main
     setlistfm_app/
-        cli.py             opciones, comandos (cmd_setlist, cmd_year, cmd_song) y main
+        cli.py             opciones, comandos (cmd_setlist, cmd_active, cmd_year, cmd_song) y main
         api.py             cliente de la API de setlist.fm
+        countries.py       país de -c (código ISO o nombre) y caché de países
         cache.py           caché de setlists por banda y año
         songs.py           búsqueda de una canción en los setlists
         albums.py          álbum de cada canción con iTunes (y caché)
@@ -255,6 +291,6 @@ setlist-fm-scrapper/
         export.py          los mismos datos como JSON
         config.py          rutas, constantes y settings.json
     config/settings.example.json
-    cache/                 albums.json y setlists/ (ignorado en git)
+    cache/                 albums.json, countries.json y setlists/ (ignorado en git)
     output/                JSON guardados con -o (ignorado en git)
 ```

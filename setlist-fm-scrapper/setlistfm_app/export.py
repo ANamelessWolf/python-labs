@@ -41,6 +41,12 @@ def year_json(band: str, years: str, setlists: list[Setlist]) -> dict:
     return {"band": band, "year": years, "Tour": [concert_json(s) for s in setlists]}
 
 
+def country_json(band: str, code: str, country: str, setlists: list[Setlist]) -> dict:
+    """Todos los conciertos de la banda en un pais, del mas reciente al mas antiguo."""
+    return {"band": band, "country": country, "countryCode": code, "concerts": len(setlists),
+            "Tour": [concert_json(s) for s in setlists]}
+
+
 def match_json(match: Match | None) -> dict | None:
     return {**concert_json(match.setlist), "songs": match.titles} if match else None
 

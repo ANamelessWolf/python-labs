@@ -12,6 +12,8 @@ import requests
 
 USER_AGENT = "setlist-fm-scrapper (python-labs)"
 PAGE_DELAY = 0.6   # segundos minimos entre peticiones (limite de 2 peticiones por segundo)
+PAGE_SIZE = 20     # setlists por pagina de /search/setlists
+LATEST_PAGES = 5   # paginas maximas que revisa Client.latest (--active)
 
 
 class SetlistFMError(Exception):
@@ -108,32 +110,66 @@ class Client:
         return response.json()
 
     def search_page(self, band: str, *, on: date | None = None, year: int | None = None,
-                    page: int = 1) -> tuple[list[dict], int]:
-        """Una pagina de /search/setlists sin procesar. Regresa (setlists, total de resultados)."""
+                    country: str | None = None, page: int = 1) -> tuple[list[dict], int]:
+        """Una pagina de /search/setlists sin procesar. Regresa (setlists, total de resultados).
+        country: codigo ISO de 2 letras (MX, US...)."""
         params = {"artistName": band, "p": page}
         if on:
             params["date"] = on.strftime("%d-%m-%Y")
         if year:
             params["year"] = year
+        if country:
+            params["countryCode"] = country
         data = self._get("/search/setlists", params)
         if not data:
             return [], 0
         return data.get("setlist", []), int(data.get("total", 0))
 
-    def fetch_all(self, band: str, *, on: date | None = None, year: int | None = None) -> list[dict]:
+    def fetch_all(self, band: str, *, on: date | None = None, year: int | None = None,
+                  country: str | None = None) -> list[dict]:
         """Todas las paginas sin procesar (asi se guardan en la cache)."""
-        raw, total = self.search_page(band, on=on, year=year)
+        raw, total = self.search_page(band, on=on, year=year, country=country)
         page = 1
         while total and len(raw) < total:
             page += 1
-            more, _ = self.search_page(band, on=on, year=year, page=page)
+            more, _ = self.search_page(band, on=on, year=year, country=country, page=page)
             if not more:
                 break
             raw.extend(more)
         return raw
 
-    def search_all(self, band: str, *, on: date | None = None, year: int | None = None) -> list[Setlist]:
-        return only_band(parse_all(self.fetch_all(band, on=on, year=year)), band)
+    def search_all(self, band: str, *, on: date | None = None, year: int | None = None,
+                   country: str | None = None) -> list[Setlist]:
+        return only_band(parse_all(self.fetch_all(band, on=on, year=year, country=country)), band)
+
+    def countries(self, language: str) -> list[dict]:
+        """[{'code': 'MX', 'name': 'Mexico'}, ...] con los nombres en ese idioma."""
+        previous = self.session.headers["Accept-Language"]
+        self.session.headers["Accept-Language"] = language
+        try:
+            data = self._get("/search/countries", {})
+        finally:
+            self.session.headers["Accept-Language"] = previous
+        return (data or {}).get("country", [])
+
+    def latest(self, band: str, until: date, country: str | None = None,
+               max_pages: int = LATEST_PAGES) -> tuple[Setlist | None, Setlist | None]:
+        """Ultimo concierto de la banda hasta `until` (la API regresa del mas reciente al mas antiguo, incluidos
+        los conciertos anunciados a futuro). Regresa (ultimo concierto, ultimo concierto con canciones).
+        country: solo conciertos en ese pais (codigo ISO).
+
+        Revisa pagina por pagina hasta encontrar uno con canciones (o max_pages), porque artistName busca por
+        aproximacion y las primeras paginas pueden ser de bandas tributo o de fechas futuras."""
+        collected: list[Setlist] = []
+        for page in range(1, max_pages + 1):
+            raw, total = self.search_page(band, country=country, page=page)
+            collected.extend(s for s in parse_all(raw) if s.date <= until)
+            past = sorted(only_band(collected, band), key=lambda s: s.date, reverse=True)
+            with_songs = next((s for s in past if s.songs), None)
+            exact = any(normalize(s.artist) == normalize(band) for s in past)
+            if (with_songs and exact) or not raw or page * PAGE_SIZE >= total:
+                return (past[0] if past else None), with_songs
+        return (past[0] if past else None), with_songs
 
 
 def parse_all(raw: list[dict]) -> list[Setlist]:
