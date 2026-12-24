@@ -7,6 +7,7 @@ dependencies and configuration.
 
 | Lab | What it does | Language |
 |---|---|---|
+| [`nameless`](nameless/README.md) | Guide to every command in this repository: lists what each lab can run. CLI `nameless` | ES |
 | [`tmdb-updates`](tmdb-updates/README.md) | Checks a local TV library against The Movie Database: complete seasons, missing episodes and what is about to air. CLI `TMDB` | ES |
 | [`nyaa-scrapper`](nyaa-scrapper/README.md) | Searches every episode of a series on nyaa.si and saves the chosen magnet links (optional language filter). CLI `NYAA` | ES |
 | [`pbay-scrapper`](pbay-scrapper/README.md) | Same as `nyaa-scrapper`, for a Pirate Bay mirror. CLI `PBAY` | ES |
@@ -14,6 +15,7 @@ dependencies and configuration.
 | [`yt-music-playlist`](yt-music-playlist/README.md) | Syncs playlists defined in JSON with a YouTube Music account (ytmusicapi); lists, downloads and copies them to `spotify-playlist`. CLI `ytmusic-sync` | ES |
 | [`spotify-playlist`](spotify-playlist/README.md) | Same JSON playlist format synced with Spotify: upload, list, download and copy to `yt-music-playlist`. CLI `spotify-pl` | ES |
 | [`disk-space`](disk-space/README.md) | Scans a drive or folder once and lets you drill into its subfolders, largest first, to find where the space goes (size on disk, OneDrive cloud-only files apart). CLI `DISKSPACE` | ES |
+| [`facebook-tagged`](facebook-tagged/README.md) | Downloads the Facebook photos you are tagged in, using a Chrome session you open yourself; optional EXIF/XMP metadata with ExifTool | ES |
 | [`spotify-analysis`](spotify-analysis/readme.md) | Pulls your Spotify playlists and runs a genre and artist analysis | EN |
 | [`img-scraper`](img-scraper/README.md) | Configurable image scraper: downloads images by type/size and follows a "next page" action | EN |
 | [`audio-to-flac`](audio-to-flac/README.md) | Converts `.mp3`, `.wav` and `.m4a` files to FLAC with FFmpeg | EN |
@@ -64,11 +66,12 @@ by hand as described in their README.
 
 | Environment | Labs | How |
 |---|---|---|
-| `tmdb` | `tmdb-updates`, `disk-space` | `tmdb-updates/environment.yml` |
+| `tmdb` | `tmdb-updates`, `disk-space`, `nameless` | `tmdb-updates/environment.yml` |
 | `WebScrapper` | `nyaa-scrapper`, `pbay-scrapper`, `setlist-fm-scrapper` | `nyaa-scrapper/environment.yml` |
 | `ytMusic` | `yt-music-playlist` | `yt-music-playlist/environment.yml` |
 | `img-scraper` | `img-scraper` | `img-scraper/environment.yml` |
 | `spotify-env` | `spotify-analysis`, `spotify-playlist` | `conda create` + `requirements.txt` |
+| `fb-tagged` | `facebook-tagged` | `conda create` + `requirements.txt` |
 | `convertToFlac` | `audio-to-flac` | `conda create` with `ffmpeg` |
 | `mkv-audio` | `mkv-cleaner` | `conda create` + MKVToolNix (and FFmpeg for merging) |
 

@@ -1,0 +1,195 @@
+[
+  {
+    "name": "TMDB",
+    "lab": "tmdb-updates",
+    "description": "Revisa la biblioteca de series y películas contra The Movie Database",
+    "commands": [
+      ["TMDB", "Menú interactivo"],
+      ["TMDB scan [--full]", "Escanea la biblioteca (--full incluye series terminadas y completas)"],
+      ["TMDB scan -sn \"Serie\"", "Escanea una sola serie"],
+      ["TMDB status", "Resumen de todas las series"],
+      ["TMDB status -sn \"Serie\"", "Detalle de una serie"],
+      ["TMDB updates", "Episodios faltantes o por salir (hoy -2 meses .. +1 semana)"],
+      ["TMDB missing [-sn \"Serie\"]", "Solo los episodios ya emitidos que faltan"],
+      ["TMDB list", "Lista de series con su status de TMDB"],
+      ["TMDB fix -sn \"Serie\" [--id N | --search]", "Recarga una serie con su tmdbId, con otro id o buscándola"],
+      ["TMDB unfollow -sn \"Serie\" -s 14", "Revisa la serie solo hasta esa temporada (--all quita el límite)"],
+      ["TMDB movie -d \"Carpeta\" -n \"Película\" [-y 2012]", "Renombra a \"Película (2012)\" y baja el poster"],
+      ["TMDB movie -mv \"Carpeta\" [-g \"Horror\"]", "Mueve la película a un género (sin -g pregunta)"],
+      ["TMDB movie -ls [-g \"Horror\"] [-o archivo.json]", "Lista por género, valida con TMDB y baja posters (--no-posters, --refresh)"],
+      ["TMDB <subcomando> --json", "Salida en JSON"]
+    ]
+  },
+  {
+    "name": "NYAA",
+    "lab": "nyaa-scrapper",
+    "description": "Busca los episodios de una serie en nyaa.si y guarda los magnets",
+    "commands": [
+      ["NYAA", "Busca lo definido en config\\settings.json"],
+      ["NYAA -w", "Configura settings.json paso a paso y busca"],
+      ["NYAA -c \"ruta\\otra.json\"", "Usa otro archivo de configuración"],
+      ["NYAA -a", "No pregunta: toma siempre el primer resultado"],
+      ["NYAA -q \"texto\"", "Una sola búsqueda; se agrega a output\\general.txt"],
+      ["NYAA -q \"texto\" -l", "Solo lista los resultados, sin guardar nada"],
+      ["NYAA -q \"texto\" -ln es", "Filtra por idioma en la descripción (es, en, ja, pt, fr)"],
+      ["NYAA -s \"https://...\"", "Usa otro sitio"],
+      ["NYAA --delay 2", "Segundos entre búsquedas (default 1)"],
+      ["NYAA -q \"texto\" --json", "Salida en JSON (implica -a)"]
+    ]
+  },
+  {
+    "name": "PBAY",
+    "lab": "pbay-scrapper",
+    "description": "Igual que NYAA, para un mirror de Pirate Bay",
+    "commands": [
+      ["PBAY", "Busca lo definido en config\\settings.json"],
+      ["PBAY -w", "Configura settings.json paso a paso y busca"],
+      ["PBAY -c \"ruta\\otra.json\"", "Usa otro archivo de configuración"],
+      ["PBAY -a", "No pregunta: toma siempre el primer resultado"],
+      ["PBAY -q \"texto\"", "Una sola búsqueda; se agrega a output\\general.txt"],
+      ["PBAY -q \"texto\" -l", "Solo lista los resultados, sin guardar nada"],
+      ["PBAY -s \"https://...\"", "Usa otro sitio"],
+      ["PBAY --delay 2", "Segundos entre búsquedas (default 1)"],
+      ["PBAY -q \"texto\" --json", "Salida en JSON (implica -a)"]
+    ]
+  },
+  {
+    "name": "SETLISTFM",
+    "lab": "setlist-fm-scrapper",
+    "description": "Consulta setlists y conciertos de una banda en setlist.fm",
+    "commands": [
+      ["SETLISTFM -b \"Banda\" -d \"11/20/2026\"", "Setlist del concierto, con el álbum de cada canción (fecha MM/DD/YYYY)"],
+      ["SETLISTFM -b \"Banda\" -d \"11/20/2026\" --no-album", "Sin buscar álbumes (más rápido)"],
+      ["SETLISTFM -b \"Banda\" -d \"11/20/2026\" -o [RUTA]", "Además guarda el JSON (sin RUTA usa OUTPUT_DIR)"],
+      ["SETLISTFM -b \"Banda\" -y 2024-2026", "Conciertos en un año o rango de años"],
+      ["SETLISTFM -b \"Banda\" -c \"Mexico\"", "Todos los conciertos en un país (nombre o código ISO)"],
+      ["SETLISTFM -b \"Banda\" --active [-c \"Mexico\"]", "Año del último concierto (con -c, en ese país)"],
+      ["SETLISTFM -b \"Banda\" -s \"canción\" -y 2020-2026", "Conciertos donde se tocó una canción (--refresh ignora la caché)"],
+      ["SETLISTFM ... --config \"ruta\\otra.json\"", "Usa otro archivo de configuración"],
+      ["SETLISTFM ... --json", "Salida en JSON; con -d, playlist para yt-music-playlist"]
+    ]
+  },
+  {
+    "name": "ytmusic-sync",
+    "lab": "yt-music-playlist",
+    "description": "Sincroniza playlists JSON con YouTube Music",
+    "commands": [
+      ["ytmusic-sync", "Menú interactivo"],
+      ["ytmusic-sync --list", "Lista las playlists de Inputs"],
+      ["ytmusic-sync --list --remote", "Lista las playlists de la cuenta"],
+      ["ytmusic-sync --sync NOMBRE", "Sincroniza una playlist (nombre, archivo o número)"],
+      ["ytmusic-sync --sync-all", "Sincroniza todas las playlists de Inputs"],
+      ["ytmusic-sync --download NOMBRE", "Baja una playlist de la cuenta a Inputs"],
+      ["ytmusic-sync --copy spotify NOMBRE", "Copia la playlist a spotify-playlist y la sube a Spotify"],
+      ["ytmusic-sync --setup-auth", "Configura la autenticación"]
+    ]
+  },
+  {
+    "name": "spotify-pl",
+    "lab": "spotify-playlist",
+    "description": "Sincroniza playlists JSON con Spotify",
+    "commands": [
+      ["spotify-pl", "Menú interactivo"],
+      ["spotify-pl --list", "Lista las playlists de Inputs"],
+      ["spotify-pl --list --remote", "Lista las playlists de la cuenta"],
+      ["spotify-pl --sync NOMBRE", "Sube una playlist (nombre, archivo o número)"],
+      ["spotify-pl --sync-all", "Sube todas las playlists de Inputs"],
+      ["spotify-pl --download NOMBRE", "Baja una playlist de la cuenta a Inputs"],
+      ["spotify-pl --download --all", "Baja todas las playlists propias + Canciones que te gustan"],
+      ["spotify-pl --copy youtube NOMBRE", "Copia la playlist a yt-music-playlist y la sube a YouTube Music"],
+      ["spotify-pl --setup-auth", "Configura credenciales e inicia sesión"]
+    ]
+  },
+  {
+    "name": "DISKSPACE",
+    "lab": "disk-space",
+    "description": "Encuentra en qué se va el espacio de un disco",
+    "commands": [
+      ["DISKSPACE [RUTA]", "Escanea una unidad o carpeta y abre el navegador (default: la actual)"],
+      ["DISKSPACE C: -n 40", "Subcarpetas a mostrar por nivel (default 25)"],
+      ["DISKSPACE C: -f 50", "Archivos grandes a mostrar con f / --json (default 20)"],
+      ["DISKSPACE C: --save [ARCHIVO]", "Escanea y guarda el resultado (default cache\\C.json.gz)"],
+      ["DISKSPACE --load [ARCHIVO]", "Abre el último escaneo guardado, sin volver a escanear"],
+      ["DISKSPACE C: --no-nav", "Solo imprime el reporte, sin navegador"],
+      ["DISKSPACE C: --json", "Salida en JSON"]
+    ]
+  },
+  {
+    "name": "mkv-cleaner",
+    "lab": "mkv-cleaner",
+    "description": "Conserva o elimina pistas de audio de un .mkv y une dos archivos",
+    "env": "mkv-audio",
+    "commands": [
+      ["CleanMkvAudio video.mkv", "Menú: conservar o eliminar una pista"],
+      ["CleanMkvAudio video.mkv --track 0", "Conserva solo la pista 0"],
+      ["CleanMkvAudio video.mkv --remove [--track 2]", "Elimina una pista y conserva el resto (sin --track pregunta)"],
+      ["CleanMkvAudio video.mkv ... --replace", "Reemplaza el archivo original sin preguntar"],
+      ["python merge_mkv.py 1.mkv 2.mkv [-o final.mkv]", "Une dos MKV, default 1_merged.mkv (desde la carpeta, con el entorno activo)"]
+    ]
+  },
+  {
+    "name": "audio-to-flac",
+    "lab": "audio-to-flac",
+    "description": "Convierte .mp3, .wav y .m4a a FLAC",
+    "env": "convertToFlac",
+    "commands": [
+      ["run_convertToFlac.bat", "Convierte los archivos de input\\ a output\\ (activa el entorno solo)"],
+      ["python convertToFlac.py ENTRADA SALIDA", "Convierte los archivos de otra carpeta"]
+    ]
+  },
+  {
+    "name": "img-scraper",
+    "lab": "img-scraper",
+    "description": "Descarga imágenes de una página y sigue la paginación",
+    "env": "img-scraper",
+    "commands": [
+      ["python scraper.py --config config.json", "Descarga según la configuración"],
+      ["python scraper.py --config config.json --output RUTA", "Cambia la carpeta de salida"],
+      ["python scraper.py --config config.json --limit 20", "Máximo de saltos de página"],
+      ["python scraper.py --config config.json --delay 2", "Segundos entre páginas"],
+      ["python scraper.py --config config.json --verbose", "Muestra cada página e imagen"]
+    ]
+  },
+  {
+    "name": "facebook-tagged",
+    "lab": "facebook-tagged",
+    "description": "Descarga las fotos de Facebook en las que apareces etiquetado (con Chrome ya abierto, ver README)",
+    "env": "fb-tagged",
+    "commands": [
+      ["python fb_tagged.py --profile URL --dry-run", "Solo lista las fotos encontradas y cuántas faltan"],
+      ["python fb_tagged.py --profile URL --limit 3", "Descarga como máximo 3 fotos"],
+      ["python fb_tagged.py --profile URL [--out RUTA]", "Descarga todas; al repetirlo continúa donde quedó"],
+      ["python fb_tagged.py --profile URL --write-metadata --me \"Nombre\"", "Además escribe fecha, descripción y persona en los JPG (ExifTool)"]
+    ]
+  },
+  {
+    "name": "spotify-analysis",
+    "lab": "spotify-analysis",
+    "description": "Reporte de géneros y artistas de tu cuenta de Spotify",
+    "env": "spotify-env",
+    "commands": [
+      ["python main.py", "Genera el reporte en reports\\ (se elige editando report_type en main.py)"]
+    ]
+  },
+  {
+    "name": "utils",
+    "lab": "utils",
+    "description": "Scripts sueltos para renombrar episodios y ordenar películas",
+    "commands": [
+      ["python FixNaming.py \"Carpeta\" [--apply]", "S01E01 Nombre.en.avi -> S01E01 - EN - Nombre.avi (sin --apply solo simula)"],
+      ["python FormatSeasonRename.py", "05 Nombre.mkv -> S01E05 Nombre.mkv (se configura editando el archivo)"],
+      ["python InitName.py", "Numera los videos como S01E01 Serie.mkv (se configura editando el archivo)"],
+      ["python MoveToMovieFolder.py", "Mueve películas a Título (Año)\\ (se configura editando el archivo)"]
+    ]
+  },
+  {
+    "name": "nameless",
+    "lab": "nameless",
+    "description": "Esta guía",
+    "commands": [
+      ["nameless", "Muestra los comandos de todos los proyectos"],
+      ["nameless PROYECTO [...]", "Solo esos proyectos (comando o carpeta; acepta parte del nombre)"],
+      ["nameless --json", "Salida en JSON"]
+    ]
+  }
+]

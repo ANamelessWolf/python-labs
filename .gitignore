@@ -260,5 +260,10 @@ spotify-playlist/cache/*
 spotify-playlist/Inputs/*
 !spotify-playlist/Inputs/.gitkeep
 
+# facebook-tagged
+facebook-tagged/downloads/
+facebook-tagged/state.json*
+facebook-tagged/fb-scraper-profile/
+
 disk-space/cache/*
 !disk-space/cache/.gitkeep
