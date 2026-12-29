@@ -1,0 +1,20 @@
+name: photo-enhancer
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - exiftool=13.71
+  - pip:
+      # torch con CUDA 12.8 (RTX serie 50); sin GPU NVIDIA quitar esta linea
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch==2.11.0+cu128
+      - torchvision==0.26.0+cu128
+      - spandrel==0.4.2
+      - spandrel_extra_arches==0.2.0
+      - facexlib==0.3.0
+      - opencv-python==5.1.0.95
+      - Pillow==13.0.0
+      - numpy==2.4.6
+      - rich==15.0.0
+      - pytest==9.2.0

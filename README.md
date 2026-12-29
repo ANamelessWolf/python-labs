@@ -16,6 +16,7 @@ dependencies and configuration.
 | [`spotify-playlist`](spotify-playlist/README.md) | Same JSON playlist format synced with Spotify: upload, list, download and copy to `yt-music-playlist`. CLI `spotify-pl` | ES |
 | [`disk-space`](disk-space/README.md) | Scans a drive or folder once and lets you drill into its subfolders, largest first, to find where the space goes (size on disk, OneDrive cloud-only files apart). CLI `DISKSPACE` | ES |
 | [`facebook-tagged`](facebook-tagged/README.md) | Downloads the Facebook photos you are tagged in, using a Chrome session you open yourself; optional EXIF/XMP metadata with ExifTool | ES |
+| [`photo-enhancer`](photo-enhancer/README.md) | Enhances old, dark, noisy or low-resolution photos (a folder or a single file) with local AI models, keeping faces faithful, and writes EXIF/XMP metadata. CLI `PHOTO` | ES |
 | [`spotify-analysis`](spotify-analysis/readme.md) | Pulls your Spotify playlists and runs a genre and artist analysis | EN |
 | [`img-scraper`](img-scraper/README.md) | Configurable image scraper: downloads images by type/size and follows a "next page" action | EN |
 | [`audio-to-flac`](audio-to-flac/README.md) | Converts `.mp3`, `.wav` and `.m4a` files to FLAC with FFmpeg | EN |
@@ -72,6 +73,7 @@ by hand as described in their README.
 | `img-scraper` | `img-scraper` | `img-scraper/environment.yml` |
 | `spotify-env` | `spotify-analysis`, `spotify-playlist` | `conda create` + `requirements.txt` |
 | `fb-tagged` | `facebook-tagged` | `conda create` + `requirements.txt` |
+| `photo-enhancer` | `photo-enhancer` | `photo-enhancer/environment.yml` + `PHOTO download-models` |
 | `convertToFlac` | `audio-to-flac` | `conda create` with `ffmpeg` |
 | `mkv-audio` | `mkv-cleaner` | `conda create` + MKVToolNix (and FFmpeg for merging) |
 

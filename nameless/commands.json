@@ -163,6 +163,26 @@
     ]
   },
   {
+    "name": "PHOTO",
+    "lab": "photo-enhancer",
+    "description": "Mejora fotos con IA local; RUTA es una carpeta o una sola foto",
+    "commands": [
+      ["PHOTO run RUTA [--dry-run]", "Automático: a cada foto, solo lo que necesita (--dry-run no escribe nada)"],
+      ["PHOTO facebook RUTA", "Automático, con el metadata.json de facebook-tagged"],
+      ["PHOTO faces | faces-soft RUTA", "Restaura caras (soft: más fiel y con más textura)"],
+      ["PHOTO night RUTA --compare", "Noche o fiesta con flash débil: quita velo, tinte y ruido, y aclara según la piel"],
+      ["PHOTO old | dark | blurry | compressed RUTA", "Viejas, oscuras, movidas o con artefactos JPG (--force aplica siempre)"],
+      ["PHOTO upscale RUTA", "Escala x2 las menores a 1500 px"],
+      ["PHOTO optimize RUTA", "Sin IA: solo JPG y metadatos"],
+      ["PHOTO share RUTA", "Automático, sin nombres, descripción, URL ni GPS"],
+      ["PHOTO variants RUTA [--cases faces,old]", "La misma foto con varios casos, lado a lado"],
+      ["PHOTO ... --limit 10 --compare", "Prueba con 10 fotos y guarda original y resultado juntos"],
+      ["PHOTO analyze RUTA", "Medidas de cada foto y qué necesita"],
+      ["PHOTO cases", "Lista los casos y sus ajustes"],
+      ["PHOTO download-models", "Descarga los modelos (1.6 GB)"]
+    ]
+  },
+  {
     "name": "spotify-analysis",
     "lab": "spotify-analysis",
     "description": "Reporte de géneros y artistas de tu cuenta de Spotify",

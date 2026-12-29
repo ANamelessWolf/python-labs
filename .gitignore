@@ -265,5 +265,9 @@ facebook-tagged/downloads/
 facebook-tagged/state.json*
 facebook-tagged/fb-scraper-profile/
 
+# photo-enhancer
+photo-enhancer/models/*
+!photo-enhancer/models/.gitkeep
+
 disk-space/cache/*
 !disk-space/cache/.gitkeep
